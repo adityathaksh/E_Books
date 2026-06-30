@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Book Portal | Aditya Thaksh International School</title>
+    <!-- Inter Font for modern, highly legible typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #0284c7;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Nav Tabs Layout */
+        .tabs-nav {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.75rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Content Sections */
+        .grade-panel {
+            display: none;
+        }
+
+        .grade-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Notice banner for credentials */
+        .auth-banner {
+            background-color: #fffbeb;
+            border: 1px solid #fef3c7;
+            border-left: 4px solid #d97706;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        .auth-banner code {
+            background-color: #fef3c7;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 1.05rem;
+            border: 1px solid #fde68a;
+        }
+
+        /* Cards Grid */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .book-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .book-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08);
+        }
+
+        .book-info {
+            margin-bottom: 1.5rem;
+        }
+
+        .subject-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.25rem 0.5rem;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-radius: 4px;
+            margin-bottom: 0.75rem;
+        }
+        
+        /* Custom color handling for Hindi */
+        .book-card[data-subject="Hindi"] .subject-tag {
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
+
+        .book-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .book-edition {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #ffffff;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .btn-link:hover {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-link.disabled {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Footer styling */
+        footer {
+            margin-top: 5rem;
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 1rem 0.5rem; }
+            header h1 { font-size: 1.75rem; }
+            .books-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Aditya Thaksh International School</h1>
+        <p>Digital Curriculum E-Book Repository</p>
+    </header>
+
+    <!-- Grade Navigation Tabs -->
+    <nav class="tabs-nav" role="tablist">
+        <button class="tab-btn active" onclick="switchGrade(event, 'grade1')">Grade 1</button>
+        <button class="tab-btn" onclick="switchGrade(event, 'grade2')">Grade 2</button>
+        <button class="tab-btn" onclick="switchGrade(event, 'grade3')">Grade 3</button>
+        <button class="tab-btn" onclick="switchGrade(event, 'grade4')">Grade 4</button>
+        <button class="tab-btn" onclick="switchGrade(event, 'grade5')">Grade 5</button>
+        <button class="tab-btn" onclick="switchGrade(event, 'grade6')">Grade 6</button>
+        <button class="tab-btn" onclick="switchGrade(event, 'grade7')">Grade 7</button>
+        <button class="tab-btn" onclick="switchGrade(event, 'grade8')">Grade 8</button>
+    </nav>
+
+    <!-- ================= GRADE 1 ================= -->
+    <div id="grade1" class="grade-panel active">
+        <div class="auth-banner">
+            <span>🔑 <strong>Hindi E-Books Access:</strong> Use Authorization ID <code>class1</code> when prompted.</span>
+        </div>
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Maths</span>
+                    <h3 class="book-title">I Did It Mathematics</h3>
+                    <p class="book-edition">Sixth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/4fv5cej7yoy8bos7zxp4y640cl0yob1o" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Science</span>
+                    <h3 class="book-title">I Explore</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/5g1vmb98l53fm04sb53a6czmxok1qxxw" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">English</span>
+                    <h3 class="book-title">Monsoon</h3>
+                    <p class="book-edition">Second Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/4jx8ubx4w2mz9wv0vsm4gfxvw3ucopn4" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Grammar</span>
+                    <h3 class="book-title">Cambridge School Grammar</h3>
+                    <p class="book-edition">Third Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/l0g8dnrxeui4hq1wjgpo51547y1eprse" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">EVS</span>
+                    <h3 class="book-title">I Care</h3>
+                    <p class="book-edition">Fifth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/tbbz2i2t27k7vgkgiwkgquktiqgpcki7" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Saral 1</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/gdnb/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Hanstey Gatey Sekhine</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/cawn/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GRADE 2 ================= -->
+    <div id="grade2" class="grade-panel">
+        <div class="auth-banner">
+            <span>🔑 <strong>Hindi E-Books Access:</strong> Use Authorization ID <code>class2</code> when prompted.</span>
+        </div>
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Maths</span>
+                    <h3 class="book-title">I Did It Mathematics</h3>
+                    <p class="book-edition">Sixth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/xceskrkre1676gymw9bsmi4etpia02tl" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Science</span>
+                    <h3 class="book-title">I Explore</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/vy0o6ethobqn9w4ba2i8f5mf6c6vosbl" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">English</span>
+                    <h3 class="book-title">Monsoon</h3>
+                    <p class="book-edition">Second Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/2xt3nvwxl0cw96t7ohemdc1k3lqigfen" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Grammar</span>
+                    <h3 class="book-title">Cambridge School Grammar</h3>
+                    <p class="book-edition">Third Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/kwjm83m4x7ad157drhair5iviv8612c4" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">EVS</span>
+                    <h3 class="book-title">I Care</h3>
+                    <p class="book-edition">Fifth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/21fgwpegtma8kxb97fwlgpt742n3odz0" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Saral 2</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/ivkr/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Hanstey Gatey Sekhine</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/vksi/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GRADE 3 ================= -->
+    <div id="grade3" class="grade-panel">
+        <div class="auth-banner">
+            <span>🔑 <strong>Hindi E-Books Access:</strong> Use Authorization ID <code>class3</code> when prompted.</span>
+        </div>
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Maths</span>
+                    <h3 class="book-title">I Did It Mathematics</h3>
+                    <p class="book-edition">Sixth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/qacy3hy7u1e593123idy22ibo979q9e1" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Science</span>
+                    <h3 class="book-title">I Explore</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/zqj6taix6j3kb4qwi58k5rvjh3iszsvi" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">English</span>
+                    <h3 class="book-title">Monsoon</h3>
+                    <p class="book-edition">Second Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/dtromr0ngt9yxud1krycez3blenif2qn" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Social Science</span>
+                    <h3 class="book-title">The World Around Us</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/7p31evyjcgg689hyi2rmob1db7d8iwnn" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Grammar</span>
+                    <h3 class="book-title">Cambridge School Grammar</h3>
+                    <p class="book-edition">Third Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/g95wh9se7kphn1ee30hn91bjd0ei6rzr" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Saral 3</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/xwoy/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Hanstey Gatey Sekhine 3</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/cato/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GRADE 4 ================= -->
+    <div id="grade4" class="grade-panel">
+        <div class="auth-banner">
+            <span>🔑 <strong>Hindi E-Books Access:</strong> Use Authorization ID <code>class4</code> when prompted.</span>
+        </div>
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Maths</span>
+                    <h3 class="book-title">I Did It Mathematics</h3>
+                    <p class="book-edition">Sixth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/wj5qzucmdm4switkl0wtsvqpgztlnf3t" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Science</span>
+                    <h3 class="book-title">I Explore</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/vrmokqoaubcd7de9mpsbjqi40mqtugfa" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">English</span>
+                    <h3 class="book-title">Monsoon</h3>
+                    <p class="book-edition">Second Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/wofrmyjhmxzocpg7nphrknfcp3uyjf5r" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Social Science</span>
+                    <h3 class="book-title">The World Around Us</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/bplnme23ebr6bgwlg4eq6nvywnsptp9s" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Grammar</span>
+                    <h3 class="book-title">Cambridge School Grammar</h3>
+                    <p class="book-edition">Third Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/nx4fqmbagrkvze9fyy6fjv0qm6mq0991" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Saral 4</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/wmxz/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Hanstey Gatey Sekhine 4</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/gqis/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GRADE 5 ================= -->
+    <div id="grade5" class="grade-panel">
+        <div class="auth-banner">
+            <span>🔑 <strong>Hindi E-Books Access:</strong> Use Authorization ID <code>class5</code> when prompted.</span>
+        </div>
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Maths</span>
+                    <h3 class="book-title">I Did It Mathematics</h3>
+                    <p class="book-edition">Sixth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/99xcu857f3bfiprbtb2w9v8yzeqa5ptq" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Science</span>
+                    <h3 class="book-title">I Explore</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/rxjciofua00o8qqnjx6ooldka04f1rgh" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">English</span>
+                    <h3 class="book-title">Monsoon</h3>
+                    <p class="book-edition">Second Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/qbno1q2nc3k0elbeozkvziqh8ahxir6g" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Social Science</span>
+                    <h3 class="book-title">The World Around Us</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/zva4b9qs2uo7ggbpndciqrgufflfkh8y" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Grammar</span>
+                    <h3 class="book-title">Cambridge School Grammar</h3>
+                    <p class="book-edition">Third Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/7rsw5s7jqmbsfulvokyw4fbzphs7xxdr" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Saral 5</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/avkj/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Hanstey Gatey Sekhine 5</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/bixm/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GRADE 6 ================= -->
+    <div id="grade6" class="grade-panel">
+        <div class="auth-banner">
+            <span>🔑 <strong>Hindi E-Books Access:</strong> Use Authorization ID <code>class6</code> when prompted.</span>
+        </div>
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Maths</span>
+                    <h3 class="book-title">I Did It Mathematics</h3>
+                    <p class="book-edition">Fifth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/9rxzoo7r1v1xs8yeanjr9op3ti6le0x3" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Science</span>
+                    <h3 class="book-title">I Explore</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/qmonzt9lumejfkdorj62chhcdru2q30l" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">English</span>
+                    <h3 class="book-title">Monsoon</h3>
+                    <p class="book-edition">Second Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/gfiegj1ojy0kwl8chgy5wt6pjdykypr2" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Social Science</span>
+                    <h3 class="book-title">Cambridge Social Sciences</h3>
+                    <p class="book-edition">Fifth Edition (Student Book)</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/rgyp7r79fmwqk03fciejk91nktllrapi" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Grammar</span>
+                    <h3 class="book-title">Cambridge School Grammar</h3>
+                    <p class="book-edition">Third Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/3r8m3lf7jer9k66i00g3p8k01b32yz69" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Saral 6</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/arxp" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Hanstey Gatey Sekhine 6</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/lspk/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GRADE 7 ================= -->
+    <div id="grade7" class="grade-panel">
+        <div class="auth-banner">
+            <span>🔑 <strong>Hindi E-Books Access:</strong> Use Authorization ID <code>class7</code> when prompted.</span>
+        </div>
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Maths</span>
+                    <h3 class="book-title">I Did It Mathematics</h3>
+                    <p class="book-edition">Fifth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/l4syejursh477fdybbwmkdvx4h3rbd1d" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Science</span>
+                    <h3 class="book-title">I Explore</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/czjqcj9eu5g3im7k27dheji07fk2qka8" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">English</span>
+                    <h3 class="book-title">Monsoon</h3>
+                    <p class="book-edition">Second Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/sxs4j2hohqq00yc4kcil9c86g9v6qwj8" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Social Science</span>
+                    <h3 class="book-title">Cambridge Social Sciences</h3>
+                    <p class="book-edition">Fifth Edition (Student Book)</p>
+                </div>
+                <a href="#" class="btn-link disabled">Link Unavailable</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Grammar</span>
+                    <h3 class="book-title">Cambridge School Grammar</h3>
+                    <p class="book-edition">Third Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/56l5hnsqw6nlp3yr7n595rno6fp6nkjr" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Saral 7</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/rouy/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Hanstey Gatey Sekhine 7</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/ajno/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GRADE 8 ================= -->
+    <div id="grade8" class="grade-panel">
+        <div class="auth-banner">
+            <span>🔑 <strong>Hindi E-Books Access:</strong> Use Authorization ID <code>class8</code> when prompted.</span>
+        </div>
+        <div class="books-grid">
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Maths</span>
+                    <h3 class="book-title">I Did It Mathematics</h3>
+                    <p class="book-edition">Fifth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/2anhe2xsuy2b8n3zpmuetnfk45w4g2co" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Science</span>
+                    <h3 class="book-title">I Explore</h3>
+                    <p class="book-edition">Fourth Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/8di5koevimviiuyauzn8uq3lq6e5hqr7" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">English</span>
+                    <h3 class="book-title">Monsoon</h3>
+                    <p class="book-edition">Second Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/c32rt7l3sflvdtfgdjbetpo69yvhctd9" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Social Science</span>
+                    <h3 class="book-title">Cambridge Social Sciences</h3>
+                    <p class="book-edition">Fifth Edition (Student Book)</p>
+                </div>
+                <a href="#" class="btn-link disabled">Link Unavailable</a>
+            </div>
+            <div class="book-card">
+                <div class="book-info">
+                    <span class="subject-tag">Grammar</span>
+                    <h3 class="book-title">Cambridge School Grammar</h3>
+                    <p class="book-edition">Third Edition</p>
+                </div>
+                <a href="https://cambridgeuniversitypress.box.com/s/9lt0d32oepoha3jmn7inze676onnxru8" target="_blank" class="btn-link">Read E-Book</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Saral 8</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/fedu/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+            <div class="book-card" data-subject="Hindi">
+                <div class="book-info">
+                    <span class="subject-tag">Hindi</span>
+                    <h3 class="book-title">Hanstey Gatey Sekhine 8</h3>
+                    <p class="book-edition">Flipbuilder Edition</p>
+                </div>
+                <a href="https://online.flipbuilder.com/iagn/gqyi/" target="_blank" class="btn-link">Open Reader</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Aditya Thaksh International School. All rights reserved.</p>
+    </footer>
+</div>
+
+<script>
+    function switchGrade(event, gradeId) {
+        // Hide all panels
+        const panels = document.querySelectorAll('.grade-panel');
+        panels.forEach(panel => panel.classList.remove('active'));
+
+        // Remove active class from all buttons
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        // Show targets
+        document.getElementById(gradeId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
